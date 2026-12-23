@@ -25626,7 +25626,7 @@ object Form2: TForm2
     Top = 528
     Width = 114
     Enabled = False
-    OnClick = Image2Click
+    OnClick = CarteClick
   end
   object Image3: TImage
     Left = 240
@@ -25634,7 +25634,7 @@ object Form2: TForm2
     Top = 528
     Width = 114
     Enabled = False
-    OnClick = Image3Click
+    OnClick = CarteClick
   end
   object Image4: TImage
     Left = 376
@@ -25642,7 +25642,7 @@ object Form2: TForm2
     Top = 528
     Width = 114
     Enabled = False
-    OnClick = Image4Click
+    OnClick = CarteClick
   end
   object Image5: TImage
     Left = 512
@@ -25650,7 +25650,7 @@ object Form2: TForm2
     Top = 528
     Width = 114
     Enabled = False
-    OnClick = Image5Click
+    OnClick = CarteClick
   end
   object Image6: TImage
     Left = 648
@@ -25658,7 +25658,7 @@ object Form2: TForm2
     Top = 528
     Width = 114
     Enabled = False
-    OnClick = Image6Click
+    OnClick = CarteClick
   end
   object Image7: TImage
     Left = 784
@@ -25666,7 +25666,7 @@ object Form2: TForm2
     Top = 528
     Width = 114
     Enabled = False
-    OnClick = Image7Click
+    OnClick = CarteClick
   end
   object Image8: TImage
     Left = 920
@@ -25674,7 +25674,7 @@ object Form2: TForm2
     Top = 528
     Width = 114
     Enabled = False
-    OnClick = Image8Click
+    OnClick = CarteClick
   end
   object Image9: TImage
     Left = 1056
@@ -25682,7 +25682,7 @@ object Form2: TForm2
     Top = 528
     Width = 114
     Enabled = False
-    OnClick = Image9Click
+    OnClick = CarteClick
   end
   object Image10: TImage
     Left = 288
@@ -46462,7 +46462,8 @@ object Form2: TForm2
   end
   object Timer1: TTimer
     Enabled = False
-    OnStartTimer = Timer1StartTimer
+    Interval = 800
+    OnTimer = Timer1Timer
     Left = 96
   end
   object ImageList2: TImageList

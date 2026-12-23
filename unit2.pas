@@ -1,4 +1,4 @@
-unit Unit2;  //INTERFACE PRINCIPALE
+unit Unit2;  //INTERFACE PRINCIPALE : la table de jeu
 
 {$mode ObjFPC}{$H+}
 
@@ -6,12 +6,11 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, Menus,
-  StdCtrls,unit7, deckstructure;
+  StdCtrls;
 
 type
 
   { TForm2 }
-
 
   TForm2 = class(TForm)
     Image1: TImage;
@@ -49,382 +48,348 @@ type
     MainMenu1: TMainMenu;
     MenuItem1: TMenuItem;
     Timer1: TTimer;
-    procedure Image10Click(Sender: TObject);
-    procedure Image3Click(Sender: TObject);
-    procedure Image4Click(Sender: TObject);
-    procedure Image5Click(Sender: TObject);
-    procedure Image6Click(Sender: TObject);
-    procedure Image7Click(Sender: TObject);
-    procedure Image8Click(Sender: TObject);
-    procedure Image9Click(Sender: TObject);
-    procedure jouercarte (cartejouer:carte;
-               joueur : integer);
+    procedure CarteClick(Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormShow(Sender: TObject);
-    procedure Image2Click(Sender: TObject);
+    procedure Image10Click(Sender: TObject);
     procedure MenuItem1Click(Sender: TObject);
-    procedure Timer1StartTimer(Sender: TObject);
-
-
+    procedure Timer1Timer(Sender: TObject);
   private
-
+    Prepare: Boolean;
+    AttenteTapis: Boolean;   // « Cliquez sur le tapis pour commencer »
+    EnDialogue: Boolean;
+    FMain: array[0..7] of TImage;
+    FPli: array[1..4] of TImage;
+    FNoms: array[2..4] of TLabel;
+    LabelScore: TLabel;
+    procedure Preparer;
+    procedure MenuPrincipalClick(Sender: TObject);
+    procedure Relancer;
   public
-
+    procedure Afficher;
+    procedure MettreCarte(img: TImage; c: Integer);
+    procedure Commencer(nouvelle: Boolean);
   end;
 
 var
   Form2: TForm2;
 
-implementation
+function FichierSauvegarde: string;
+procedure SauverPartie;
+function ChargerPartie: Boolean;
 
+implementation
 
 {$R *.lfm}
 
-{ TForm2 }
+uses BeloteCore, Unit1, Unit4, Unit5, Unit6, Unit7;
 
-procedure TForm2.jouercarte (cartejouer:carte;
-                            joueur : integer);
-VAR
-  I:integer;
+const
+  DELAI_IA = 800;
+  DELAI_PLI = 1500;
+  DELAI_REDONNE = 2200;
+  MAIN_X0 = 104;
+  MAIN_Y = 528;
+  MAIN_PAS = 136;
+  // ImageList2 : carreau, coeur, pique, trèfle ; nos couleurs : P, C, T, K
+  ICONE_COULEUR: array[0..3] of Integer = (2, 1, 3, 0);
 
+{ ------------------------------------------------------------ sauvegarde }
+
+function FichierSauvegarde: string;
 begin
-  setlength(centre,5);
-  centre[joueur]:=cartejouer;
-
-  if joueur=1 then
-    begin
-      Form2.Image14.Visible:=True;
-      imagelist1.getbitmap(centre[joueur].id_image,Image14.Picture.Bitmap);
-      image2.Enabled:=False;
-      image3.Enabled:=False;
-      image4.Enabled:=False;
-      image5.Enabled:=False;
-      image6.Enabled:=False;
-      image7.Enabled:=False;
-      image8.Enabled:=False;
-      image9.Enabled:=False;
-      cartes_joues:=cartes_joues+1;
-
-      if (cartes_joues=4) OR (playcap = 4) then
-       begin
-        fin_tour(centre);
-
-       end
-                         else
-       begin
-        playcap:=playcap+1;
-        cartes_jouables(2);
-       end;
-
-    end else
-
-
-  if joueur=4 then
-    begin
-      Form2.Image17.Visible:=True;
-      imagelist1.getbitmap(centre[joueur].id_image,Image17.Picture.Bitmap);
-      cartes_joues:=cartes_joues+1;
-
-      if (cartes_joues=4) OR (playcap = 4) then
-      begin
-        fin_tour(centre);
-
-
-      end                 else
-      begin
-        playcap:=playcap+1;
-        cartes_jouables(1);
-      end;
-    end else
-
-  if joueur=3 then
-    begin
-      Form2.Image15.Visible:=True;
-      imagelist1.getbitmap(centre[joueur].id_image,Image15.Picture.Bitmap);
-      cartes_joues:=cartes_joues+1;
-
-      if (cartes_joues=4) OR (playcap = 4) then
-       begin
-        fin_tour(centre);
-       end                 else
-      begin
-        playcap:=playcap+1;
-        cartes_jouables(4);
-      end;
-    end else
-
-  if joueur=2 then
-    begin
-      Form2.Image16.Visible:=True;
-      imagelist1.getbitmap(centre[joueur].id_image,Image16.Picture.Bitmap);
-      cartes_joues:=cartes_joues+1;
-
-       if (cartes_joues=4) OR (playcap = 4) then
-       begin
-         fin_tour(centre);
-       end                 else
-      begin
-        playcap:=playcap+1;
-        cartes_jouables(3);
-      end;
-    end;
+  Result := IncludeTrailingPathDelimiter(GetAppConfigDir(False)) + 'belote.sav';
 end;
 
-
-
-procedure TForm2.Image3Click(Sender: TObject);
-VAR
-  cartejouer:carte;
+procedure SauverPartie;
+var
+  f: TStringList;
 begin
-  if main[1,1].jouable=true then
-    begin
-      cartejouer:=main[1,1];
-      Image3.visible:=False;
-      if (joueurquiabelote=1) and (main[1,1].atout=true) and ( (main[1,1].id[1]='R') OR (main[1,1].id[1]='D') ) then
-        begin
-          showmessage('Belote!');
-        end;
-
-      main[1,1].jouable:=false;
-      main[1,1].rang:=10;
-      main[1,1].atout:=false;
-      main[1,1].id:='00';
-      main[1,1].id_image:=0;
-
-      jouercarte(cartejouer,1);
+  f := TStringList.Create;
+  try
+    try
+      if Phase = phPartieFinie then
+        DeleteFile(FichierSauvegarde)
+      else if Phase <> phAccueil then
+      begin
+        ForceDirectories(ExtractFilePath(FichierSauvegarde));
+        f.Text := SauverEtat;
+        f.SaveToFile(FichierSauvegarde + '.tmp');
+        DeleteFile(FichierSauvegarde);
+        RenameFile(FichierSauvegarde + '.tmp', FichierSauvegarde);
+      end;
+    except
+      // pas de sauvegarde possible : on continue à jouer
     end;
+  finally
+    f.Free;
+  end;
+end;
+
+function ChargerPartie: Boolean;
+var
+  f: TStringList;
+begin
+  Result := False;
+  if not FileExists(FichierSauvegarde) then Exit;
+  f := TStringList.Create;
+  try
+    try
+      f.LoadFromFile(FichierSauvegarde);
+      Result := ChargerEtat(f.Text);
+    except
+      Result := False;
+    end;
+  finally
+    f.Free;
+  end;
+end;
+
+{ TForm2 }
+
+procedure TForm2.Preparer;
+var
+  i: Integer;
+  item: TMenuItem;
+begin
+  if Prepare then Exit;
+  Prepare := True;
+  FMain[0] := Image2; FMain[1] := Image3; FMain[2] := Image4; FMain[3] := Image5;
+  FMain[4] := Image6; FMain[5] := Image7; FMain[6] := Image8; FMain[7] := Image9;
+  for i := 0 to 7 do FMain[i].Tag := i;
+  FPli[1] := Image14;   // toi, en bas
+  FPli[2] := Image16;   // Giovanni, à gauche
+  FPli[3] := Image15;   // Paul, en face
+  FPli[4] := Image17;   // Martiniel, à droite
+  FNoms[2] := Label4;
+  FNoms[3] := Label5;
+  FNoms[4] := Label6;
+
+  LabelScore := TLabel.Create(Self);
+  LabelScore.Parent := Self;
+  LabelScore.Font.Assign(Label3.Font);
+  LabelScore.Left := 152;
+  LabelScore.Top := 24;
+
+  // le message du jeu, sous le tapis
+  Label7.AutoSize := False;
+  Label7.Left := 288;
+  Label7.Top := 482;
+  Label7.Width := 700;
+  Label7.Height := 26;
+  Label7.Alignment := taCenter;
+  Label7.WordWrap := True;
+  Label7.Font.Height := -16;
+  Label7.BringToFront;
+
+  item := TMenuItem.Create(MainMenu1);
+  item.Caption := 'Menu principal';
+  item.OnClick := @MenuPrincipalClick;
+  MainMenu1.Items.Add(item);
+end;
+
+procedure TForm2.MettreCarte(img: TImage; c: Integer);
+begin
+  // ImageList1 : 0 = dos, puis 7P 7C 7T 7K 8P ... AK
+  if c = AUCUNE then
+    ImageList1.GetBitmap(0, img.Picture.Bitmap)
+  else
+    ImageList1.GetBitmap(Valeur(c) * 4 + Couleur(c) + 1, img.Picture.Bitmap);
+end;
+
+procedure TForm2.Afficher;
+var
+  i, j, n, x0: Integer;
+  monTour, jouable: Boolean;
+  texte, nom: string;
+begin
+  Preparer;
+  n := Length(Mains[1]);
+  x0 := MAIN_X0 + (8 - n) * (MAIN_PAS div 2);
+  monTour := AttendHumain and (Phase = phJeu);
+  for i := 0 to 7 do
+    if (i < n) and not AttenteTapis then
+    begin
+      MettreCarte(FMain[i], Mains[1][i]);
+      jouable := monTour and EstLegal(1, Mains[1][i]);
+      FMain[i].Enabled := jouable;
+      if jouable then
+      begin
+        FMain[i].Cursor := crHandPoint;
+        FMain[i].Top := MAIN_Y - 14;
+      end
+      else
+      begin
+        FMain[i].Cursor := crDefault;
+        FMain[i].Top := MAIN_Y;
+      end;
+      FMain[i].Left := x0 + i * MAIN_PAS;
+      FMain[i].Visible := True;
+    end
+    else
+      FMain[i].Visible := False;
+
+  for j := 1 to 4 do
+  begin
+    FPli[j].Visible := (Phase in [phJeu, phPliFini]) and (Pli[j] <> AUCUNE);
+    if FPli[j].Visible then MettreCarte(FPli[j], Pli[j]);
+  end;
+  Image18.Visible := (Phase in [phEnchere1, phEnchere2, phPersonne]) and not AttenteTapis;
+  if Image18.Visible then MettreCarte(Image18, Retourne);
+  Image20.Visible := NbPlis[1] > 0;   // les plis de ton équipe
+  Image19.Visible := NbPlis[2] > 0;
+  if Image20.Visible then MettreCarte(Image20, AUCUNE);
+  if Image19.Visible then MettreCarte(Image19, AUCUNE);
+
+  if Atout <> AUCUNE then
+  begin
+    Label2.Caption := 'Atout : ' + NomCouleur(Atout);
+    ImageList2.GetBitmap(ICONE_COULEUR[Atout], Image23.Picture.Bitmap);
+    Image23.Visible := True;
+  end
+  else
+  begin
+    Label2.Caption := 'Atout : ?';
+    Image23.Visible := False;
+  end;
+  Label2.Left := 1200 - Label2.Width;
+  if NumPli > 0 then Label3.Caption := 'Pli : ' + IntToStr(NumPli) + '/8'
+  else Label3.Caption := 'Donne ' + IntToStr(NumDonne);
+  if Preneur <> 0 then Label8.Caption := 'Preneur : ' + NomJoueur(Preneur)
+  else Label8.Caption := '';
+  LabelScore.Caption := 'Nous ' + IntToStr(Scores[1]) + ' - Eux ' + IntToStr(Scores[2]) +
+    '  (en ' + IntToStr(POINTS_CIBLE) + ')';
+
+  for j := 2 to 4 do
+  begin
+    nom := NomJoueur(j);
+    if Donneur = j then nom := nom + ' (donneur)';
+    if (Annonces[j] <> '') and not AttenteTapis then nom := nom + LineEnding + Annonces[j];
+    FNoms[j].Caption := nom;
+  end;
+
+  texte := Message;
+  if AttenteTapis then
+    texte := 'Clique sur le tapis pour commencer.'
+  else if monTour then
+  begin
+    if texte = '' then texte := 'À toi de jouer.' else texte := texte + ' À toi.';
+  end;
+  if (Annonces[1] <> '') and not AttenteTapis then texte := 'Toi : ' + Annonces[1] + '. ' + texte;
+  Label7.Caption := texte;
+end;
+
+procedure TForm2.Relancer;
+begin
+  Timer1.Enabled := False;
+  if AttenteTapis or EnDialogue then Exit;
+  case Phase of
+    phPliFini: Timer1.Interval := DELAI_PLI;
+    phPersonne: Timer1.Interval := DELAI_REDONNE;
+  else
+    Timer1.Interval := DELAI_IA;
+  end;
+  Timer1.Enabled := True;
+end;
+
+procedure TForm2.Commencer(nouvelle: Boolean);
+begin
+  Preparer;
+  AttenteTapis := nouvelle;
+  EnDialogue := False;
+  SauverPartie;
+  Afficher;
+end;
+
+procedure TForm2.FormShow(Sender: TObject);
+begin
+  Afficher;
+  Relancer;
 end;
 
 procedure TForm2.Image10Click(Sender: TObject);
 begin
-  if etat='choix' then
+  if AttenteTapis then
   begin
-    premiere_distribution (focus_joueur);
-    //METTRE LE VRAI SLEEP
-    choix_atout;
-    Form2.showhint:=False;
-    Image10.Enabled:=False;
+    AttenteTapis := False;
+    Afficher;
+    Relancer;
   end;
 end;
 
-procedure TForm2.Image4Click(Sender: TObject);
-VAR
-  cartejouer:carte;
+procedure TForm2.CarteClick(Sender: TObject);
 begin
-  if main[1,2].jouable=true then
-    begin
-      cartejouer:=main[1,2];
-      Image4.visible:= False;
-      if (joueurquiabelote=1) and (main[1,2].atout=true) and ( (main[1,2].id[1]='R') OR (main[1,2].id[1]='D') ) then
-        begin
-          showmessage('Belote!');
-        end;
-
-      main[1,2].jouable:=false;
-      main[1,2].rang:=10;
-      main[1,2].atout:=false;
-      main[1,2].id:='00';
-      main[1,2].id_image:=0;
-
-      jouercarte(cartejouer,1);
-    end;
-
-
-end;
-
-procedure TForm2.Image5Click(Sender: TObject);
-VAR
-  cartejouer:carte;
-begin
-  if main[1,3].jouable=true then
-    begin
-      cartejouer:=main[1,3];
-      Image5.visible:= False;
-      if (joueurquiabelote=1) and (main[1,3].atout=true) and ( (main[1,3].id[1]='R') OR (main[1,3].id[1]='D') ) then
-        begin
-          showmessage('Belote!');
-        end;
-
-      main[1,3].jouable:=false;
-      main[1,3].rang:=10;
-      main[1,3].atout:=false;
-      main[1,3].id:='00';
-      main[1,3].id_image:=0;
-
-      jouercarte(cartejouer,1);
-    end;
-end;
-
-procedure TForm2.Image6Click(Sender: TObject);
-VAR
-  cartejouer:carte;
-begin
-  if main[1,4].jouable=true then
-    begin
-      cartejouer:=main[1,4];
-      Image6.visible:= False;
-
-      if (joueurquiabelote=1) and (main[1,4].atout=true) and ( (main[1,4].id[1]='R') OR (main[1,4].id[1]='D') ) then
-        begin
-          showmessage('Belote!');
-        end;
-
-      main[1,4].jouable:=false;
-      main[1,4].rang:=10;
-      main[1,4].atout:=false;
-      main[1,4].id:='00';
-      main[1,4].id_image:=0;
-
-      jouercarte(cartejouer,1);
-    end;
-end;
-
-procedure TForm2.Image7Click(Sender: TObject);
-VAR
-  cartejouer:carte;
-begin
-  if main[1,5].jouable=true then
-    begin
-      cartejouer:=main[1,5];
-      Image7.visible:= False;
-      if (joueurquiabelote=1) and (main[1,5].atout=true) and ( (main[1,5].id[1]='R') OR (main[1,5].id[1]='D') ) then
-        begin
-          showmessage('Belote!');
-        end;
-
-      main[1,5].jouable:=false;
-      main[1,5].rang:=10;
-      main[1,5].atout:=false;
-      main[1,5].id:='00';
-      main[1,5].id_image:=0;
-
-      jouercarte(cartejouer,1);
-    end;
-end;
-
-procedure TForm2.Image8Click(Sender: TObject);
-VAR
-  cartejouer:carte;
-begin
-  if main[1,6].jouable=true then
-    begin
-      cartejouer:=main[1,6];
-      Image8.visible:= False;
-      if (joueurquiabelote=1) and (main[1,6].atout=true) and ( (main[1,6].id[1]='R') OR (main[1,6].id[1]='D') ) then
-        begin
-          showmessage('Belote!');
-        end;
-
-      main[1,6].jouable:=false;
-      main[1,6].rang:=10;
-      main[1,6].atout:=false;
-      main[1,6].id:='00';
-      main[1,6].id_image:=0;
-
-      jouercarte(cartejouer,1);
-    end;
-end;
-
-procedure TForm2.Image9Click(Sender: TObject);
-VAR
-  cartejouer:carte;
-begin
-  if main[1,7].jouable=true then
-    begin
-      cartejouer:=main[1,7];
-
-      Image9.visible:= False;
-      if (joueurquiabelote=1) and (main[1,7].atout=true) and ( (main[1,7].id[1]='R') OR (main[1,7].id[1]='D') ) then
-        begin
-          showmessage('Belote!');
-        end;
-      main[1,7].jouable:=false;
-      main[1,7].rang:=10;
-      main[1,7].atout:=false;
-      main[1,7].id:='00';
-      main[1,7].id_image:=0;
-
-      jouercarte(cartejouer,1);
-    end;
-end;
-
-procedure TForm2.FormClose(Sender: TObject; var CloseAction: TCloseAction);
-begin
-  application.Terminate;
-end;
-
-procedure TForm2.FormShow(Sender: TObject);
-var
-nom_joueur: string;
-begin
-  randomize;
-  playcap:=0;
-  Form2.ImageList1.GetBitmap(0,Form2.Image2.Picture.Bitmap);
-  Form2.ImageList1.GetBitmap(0,Form2.Image3.Picture.Bitmap);
-  Form2.ImageList1.GetBitmap(0,Form2.Image4.Picture.Bitmap);
-  Form2.ImageList1.GetBitmap(0,Form2.Image5.Picture.Bitmap);
-  Form2.ImageList1.GetBitmap(0,Form2.Image6.Picture.Bitmap);
-  Form2.ImageList1.GetBitmap(0,Form2.Image18.Picture.Bitmap);
-
-  focus_joueur:=random(4)+1;
-
-  if focus_joueur=1 then
+  if EnDialogue or not (AttendHumain and (Phase = phJeu)) then Exit;
+  if HumainJoue((Sender as TImage).Tag) then
   begin
-    nom_joueur:= 'Toi!';
-  end else if focus_joueur=2 then
-  begin
-    nom_joueur:= 'Giovanni';
-  end else if focus_joueur=3 then
-  begin
-    nom_joueur:= 'Paul';
-  end else if focus_joueur=4 then
-  begin
-    nom_joueur:= 'Martiniel';
+    SauverPartie;
+    Afficher;
+    Relancer;
   end;
-
-
-  etat:='choix';
-  Form2.Hint:='Cliquez sur le tapis pour commencer';
-  Form2.Showhint:=True;
-  showmessage(nom_joueur + ' Commence! Cliquez sur le tapis pour commencer');
 end;
 
-procedure TForm2.Image2Click(Sender: TObject);
-VAR
-  cartejouer:carte;
+// La boucle du jeu : les joueurs artificiels jouent l'un après l'autre,
+// et les fenêtres d'enchères et de résultats s'ouvrent quand il le faut.
+procedure TForm2.Timer1Timer(Sender: TObject);
 begin
-  if main[1,0].jouable=true then
+  Timer1.Enabled := False;
+  if EnDialogue or AttenteTapis then Exit;
+
+  if Phase in [phDonneFinie, phPartieFinie] then
+  begin
+    EnDialogue := True;
+    Form6.ShowModal;
+    EnDialogue := False;
+    DonneSuivante;
+  end
+  else if AttendHumain then
+  begin
+    if Phase = phEnchere1 then
     begin
-      cartejouer:=main[1,0];
-
-      Image2.visible:= False;
-      if (joueurquiabelote=1) and (main[1,0].atout=true) and ( (main[1,0].id[1]='R') OR (main[1,0].id[1]='D') ) then
-        begin
-          showmessage('Belote!');
-        end;
-      main[1,0].jouable:=false;
-      main[1,0].rang:=10;
-      main[1,0].atout:=false;
-      main[1,0].id:='00';
-      main[1,0].id_image:=0;
-
-      jouercarte(cartejouer,1);
+      EnDialogue := True;
+      Form4.ShowModal;
+      EnDialogue := False;
+      HumainEnchere(Form4.Choix = 1, AUCUNE);
+    end
+    else if Phase = phEnchere2 then
+    begin
+      EnDialogue := True;
+      Form5.ShowModal;
+      EnDialogue := False;
+      HumainEnchere(Form5.Choix <> AUCUNE, Form5.Choix);
+    end
+    else
+    begin
+      Afficher;    // à toi de jouer : on attend un clic sur une carte
+      Exit;
     end;
+  end
+  else
+    Etape;
+
+  SauverPartie;
+  Afficher;
+  Relancer;
 end;
 
 procedure TForm2.MenuItem1Click(Sender: TObject);
 begin
-  Form7.showmodal;
+  Form7.ShowModal;
 end;
 
-
-
-procedure TForm2.Timer1StartTimer(Sender: TObject);
+procedure TForm2.MenuPrincipalClick(Sender: TObject);
 begin
-  Application.processmessages;
+  Timer1.Enabled := False;
+  SauverPartie;
+  Form2.Hide;
+  Form1.Show;
 end;
 
-
+procedure TForm2.FormClose(Sender: TObject; var CloseAction: TCloseAction);
+begin
+  Timer1.Enabled := False;
+  SauverPartie;
+  Application.Terminate;
+end;
 
 end.
-

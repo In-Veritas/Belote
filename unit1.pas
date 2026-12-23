@@ -1,12 +1,11 @@
-unit Unit1;
+unit Unit1;  // MENU PRINCIPAL
 
 {$mode objfpc}{$H+}
 
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls,
-  uplaysound, deckstructure, Unit2, Unit3, unit6;
+  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls;
 
 type
 
@@ -14,20 +13,19 @@ type
 
   TForm1 = class(TForm)
     Image1: TImage;
-    OpenDialog1: TOpenDialog;
     Panel1: TPanel;
     Panel2: TPanel;
-    playsound1: Tplaysound;
     Timer1: TTimer;
     procedure FormActivate(Sender: TObject);
     procedure Panel1Click(Sender: TObject);
     procedure Panel2Click(Sender: TObject);
-    procedure Timer1StartTimer(Sender: TObject);
-    procedure Timer1StopTimer(Sender: TObject);
     procedure Timer1Timer(Sender: TObject);
-    procedure Random_music;
   private
-
+    MusiqueLancee: Boolean;
+    procedure MusiqueAuHasard;
+    procedure Image1MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+    procedure Image1MouseUp(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
   public
 
   end;
@@ -40,64 +38,94 @@ implementation
 
 {$R *.lfm}
 
+uses Types, BeloteCore, Unit2, Musique;
+
+const
+  // les boutons dessinés sur mainmenu.png
+  NOUVEAU: TRect = (Left: 56; Top: 552; Right: 410; Bottom: 696);
+  PRECEDENTE: TRect = (Left: 872; Top: 544; Right: 1232; Bottom: 698);
+  // les musiques (facultatives) et leur durée en secondes
+  MUSIQUES: array[1..3] of string = ('music1.wav', 'music2.wav', 'music3.wav');
+  DUREES: array[1..3] of Integer = (168, 179, 96);
+
 { TForm1 }
-procedure TForm1.Panel1Click(Sender: TObject); //Ouvre une nouvelle partie
-begin
-   Form1.hide;
-   init_jeu;
-   Form2.show;
-end;
 
 procedure TForm1.FormActivate(Sender: TObject);
 begin
-  init_jeu;
-  deck:=basedeck;
-  random_music;
-end;
-
-
-procedure TForm1.Panel2Click(Sender: TObject); //Ouvre une partie sauvegardé
-begin
-  if opendialog1.execute then showmessage('ON A PAS FINI ÇA'); //A FINIR
-end;
-procedure Tform1.random_music;
-var
-song: integer;
-begin
-  randomize;
-  song:=random(3)+1;
-  if song = 1 then
+  // les panneaux d'origine cachaient les boutons dessinés : on clique sur l'image
+  Panel1.Visible := False;
+  Panel2.Visible := False;
+  Image1.OnMouseUp := @Image1MouseUp;
+  Image1.OnMouseMove := @Image1MouseMove;
+  if not MusiqueLancee then
   begin
-    playsound1.soundfile:='music1.wav';
-    timer1.interval:=168000;
-
-  end else if song = 2 then
-  begin
-    playsound1.soundfile:='music2.wav';
-    timer1.interval:=96000;
-  end else
-  begin
-    playsound1.soundfile:='music3.wav';
-    timer1.interval:=179000;
+    MusiqueLancee := True;
+    MusiqueAuHasard;
   end;
-  playsound1.execute;
+end;
 
+procedure TForm1.Image1MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+begin
+  if PtInRect(NOUVEAU, Point(X, Y)) or PtInRect(PRECEDENTE, Point(X, Y)) then
+    Image1.Cursor := crHandPoint
+  else
+    Image1.Cursor := crDefault;
+end;
 
-end;
-procedure TForm1.Timer1StartTimer(Sender: TObject);
+procedure TForm1.Image1MouseUp(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
 begin
-   random_music;
+  if Button <> mbLeft then Exit;
+  if PtInRect(NOUVEAU, Point(X, Y)) then Panel1Click(Self)
+  else if PtInRect(PRECEDENTE, Point(X, Y)) then Panel2Click(Self);
 end;
-procedure TForm1.Timer1StopTimer(Sender: TObject);
+
+procedure TForm1.Panel1Click(Sender: TObject); // Nouvelle partie
 begin
-  random_music;
+  NouvellePartie;
+  Form2.Commencer(True);
+  Form1.Hide;
+  Form2.Show;
 end;
+
+procedure TForm1.Panel2Click(Sender: TObject); // Reprend la partie sauvegardée
+begin
+  if ChargerPartie then
+  begin
+    Form2.Commencer(False);
+    Form1.Hide;
+    Form2.Show;
+  end
+  else
+    ShowMessage('Aucune partie en cours.');
+end;
+
+procedure TForm1.MusiqueAuHasard;
+var
+  dispo: array of Integer;
+  i, n: Integer;
+  dossier: string;
+begin
+  dossier := ExtractFilePath(Application.ExeName);
+  SetLength(dispo, 0);
+  for i := Low(MUSIQUES) to High(MUSIQUES) do
+    if FileExists(dossier + MUSIQUES[i]) then
+    begin
+      SetLength(dispo, Length(dispo) + 1);
+      dispo[High(dispo)] := i;
+    end;
+  if Length(dispo) = 0 then Exit;
+  n := dispo[Random(Length(dispo))];
+  JouerMusique(dossier + MUSIQUES[n]);
+  // on change de musique à la fin de celle-ci
+  Timer1.Enabled := False;
+  Timer1.Interval := DUREES[n] * 1000 + 1000;
+  Timer1.Enabled := True;
+end;
+
 procedure TForm1.Timer1Timer(Sender: TObject);
 begin
-  random_music;
+  MusiqueAuHasard;
 end;
 
-
-
 end.
-

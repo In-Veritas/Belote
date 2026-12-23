@@ -2000,7 +2000,6 @@ object Form6: TForm6
     Height = 500
     Top = 0
     Width = 500
-    OnClick = Image1Click
   end
   object Label1: TLabel
     Left = 24
@@ -2015,7 +2014,6 @@ object Form6: TForm6
     Font.Pitch = fpVariable
     Font.Quality = fqDraft
     ParentFont = False
-    OnClick = Label1Click
   end
   object Label2: TLabel
     Left = 32

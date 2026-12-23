@@ -1,0 +1,13 @@
+# compilation
+lib/
+backup/
+*.exe
+*.o
+*.ppu
+*.compiled
+*.lps
+/belote
+web/build/
+web/dist/
+# musiques du jeu (non distribuées, voir le README)
+music*.wav

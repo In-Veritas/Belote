@@ -25,9 +25,6 @@
     </RunParams>
     <RequiredPackages>
       <Item>
-        <PackageName Value="playwavepackage"/>
-      </Item>
-      <Item>
         <PackageName Value="LCL"/>
       </Item>
     </RequiredPackages>
@@ -53,28 +50,11 @@
         <UnitName Value="Unit2"/>
       </Unit>
       <Unit>
-        <Filename Value="unit3.pas"/>
-        <IsPartOfProject Value="True"/>
-        <ComponentName Value="Form3"/>
-        <HasResources Value="True"/>
-        <ResourceBaseClass Value="Form"/>
-        <UnitName Value="Unit3"/>
-      </Unit>
-      <Unit>
-        <Filename Value="deckstructure.pas"/>
-        <IsPartOfProject Value="True"/>
-        <UnitName Value="DeckStructure"/>
-      </Unit>
-      <Unit>
         <Filename Value="unit1.lfm"/>
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
         <Filename Value="unit2.lfm"/>
-        <IsPartOfProject Value="True"/>
-      </Unit>
-      <Unit>
-        <Filename Value="unit3.lfm"/>
         <IsPartOfProject Value="True"/>
       </Unit>
       <Unit>
@@ -108,6 +88,21 @@
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
         <UnitName Value="Unit7"/>
+      </Unit>
+      <Unit>
+        <Filename Value="belotecore.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="BeloteCore"/>
+      </Unit>
+      <Unit>
+        <Filename Value="regles.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="Regles"/>
+      </Unit>
+      <Unit>
+        <Filename Value="musique.pas"/>
+        <IsPartOfProject Value="True"/>
+        <UnitName Value="Musique"/>
       </Unit>
     </Units>
   </ProjectOptions>

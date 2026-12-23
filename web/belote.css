@@ -1,0 +1,69 @@
+/* La Belote dans le navigateur. La scène garde la taille des fenêtres
+   d'origine (1280 x 720) et elle est mise à l'échelle de la page. */
+.belote-cadre{position:relative;width:100%;max-width:1280px;margin:0 auto;overflow:hidden;
+  background:#0b2d14;border-radius:10px;outline:none;aspect-ratio:16/9}
+.bl-scene{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;
+  font-family:Rockwell,"Rockwell Nova","Roboto Slab","DejaVu Serif",Georgia,serif;color:#fff;
+  user-select:none;-webkit-user-select:none}
+.bl-scene img{-webkit-user-drag:none}
+.bl-scene > *{position:absolute}
+.bl-fond{left:0;top:0;width:100%;height:100%;object-fit:cover}
+.bl-tapis{border-radius:28px}
+.bl-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bl-zone{position:absolute;background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:14px}
+.bl-zone:hover,.bl-zone:focus-visible{background:rgba(255,255,255,.14);outline:3px solid #f6d36b;outline-offset:2px}
+.bl-indispo{cursor:not-allowed;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;
+  text-align:center;font-size:20px;color:#ddd}
+.bl-indispo:hover{background:rgba(0,0,0,.55);outline:none}
+.bl-depart{display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;border-radius:28px}
+.bl-depart span{background:rgba(0,0,0,.55);padding:10px 18px;border-radius:10px;font-size:24px;font-weight:bold;color:#fff}
+.bl-avatar{border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.5);transition:box-shadow .2s}
+.bl-actif{box-shadow:0 0 0 4px #f6d36b,0 0 22px 6px rgba(246,211,107,.7)}
+.bl-nom{font-size:19px;text-shadow:0 2px 4px #000;white-space:nowrap}
+.bl-donneur{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;
+  background:#f6d36b;color:#222;font-size:14px;font-weight:bold;vertical-align:2px}
+.bl-info{font-size:24px;font-weight:bold;text-shadow:0 2px 5px #000;white-space:nowrap}
+.bl-info small{font-size:16px;font-weight:normal;opacity:.8}
+.bl-icone{filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.bl-carte{border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.55);object-fit:fill;background:#fff}
+.bl-gagnant{box-shadow:0 0 0 3px #f6d36b,0 0 20px 4px rgba(246,211,107,.8)}
+.bl-compte{font-size:15px;width:57px;text-align:center;text-shadow:0 1px 3px #000}
+.bl-bulle{background:#fffbe9;color:#1d1d1d;font-size:19px;font-weight:bold;padding:7px 13px;border-radius:14px;
+  box-shadow:0 3px 10px rgba(0,0,0,.45);white-space:nowrap}
+.bl-message{left:288px;top:478px;width:700px;text-align:center;font-size:19px;text-shadow:0 2px 4px #000,0 0 8px #000;
+  color:#bff5b5;pointer-events:none}
+.bl-main{position:absolute;padding:0;border:0;background:transparent;border-radius:8px;transition:transform .12s}
+.bl-main img{width:100%;height:100%;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.55);display:block;object-fit:fill}
+.bl-jouable{cursor:pointer;transform:translateY(-14px)}
+.bl-jouable:hover,.bl-jouable:focus-visible{transform:translateY(-30px);outline:none}
+.bl-jouable:hover img,.bl-jouable:focus-visible img{box-shadow:0 0 0 4px #f6d36b,0 8px 18px rgba(0,0,0,.6)}
+.bl-interdite{filter:brightness(.5)}
+.bl-barre{left:8px;top:8px;display:flex;gap:8px}
+.bl-petit{font:15px/1 inherit;font-family:inherit;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.35);
+  border-radius:8px;padding:7px 11px;cursor:pointer}
+.bl-petit:hover,.bl-petit:focus-visible{background:rgba(0,0,0,.75);border-color:#f6d36b;outline:none}
+.bl-bouton{font-family:inherit;font-size:22px;font-weight:bold;color:#1d1d1d;background:#f6d36b;border:0;border-radius:10px;
+  padding:10px 22px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.bl-bouton:hover,.bl-bouton:focus-visible{background:#ffe7a0;outline:3px solid #fff;outline-offset:2px}
+.bl-dialogue{border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+.bl-dialogue > *{position:absolute}
+.bl-dialogue .bl-fond{border-radius:16px}
+.bl-passe{left:75px;top:312px;width:150px}
+.bl-resultat{border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.75)}
+.bl-resultat > *{position:absolute}
+.bl-resultat-texte{left:0;right:0;bottom:0;padding:16px 22px 20px;background:linear-gradient(transparent,rgba(0,0,0,.85) 22%);
+  text-align:center}
+.bl-resultat-texte p{margin:6px 0;font-size:18px;text-shadow:0 2px 4px #000}
+.bl-res-titre{font-size:25px!important;font-weight:bold;color:#ff7b7b}
+.bl-bon{color:#8fe27a!important}
+.bl-points{font-size:21px!important}
+.bl-total{color:#f6d36b}
+.bl-resultat .bl-bouton{margin-top:8px}
+.bl-regles{left:150px;top:46px;width:980px;height:640px;border-radius:16px;
+  background:#0d3b1b url(img/compte.webp) center/cover;box-shadow:0 10px 40px rgba(0,0,0,.75);
+  display:flex;flex-direction:column;align-items:center;padding:20px 26px 18px;box-sizing:border-box}
+.bl-regles-texte{overflow:auto;flex:1;background:rgba(0,0,0,.55);border-radius:12px;padding:6px 26px 10px;
+  font-family:Georgia,"DejaVu Serif",serif;font-size:19px;line-height:1.45;margin-bottom:14px;width:100%;box-sizing:border-box}
+.bl-regles-texte h2{font-family:Rockwell,"Roboto Slab",Georgia,serif;color:#f6d36b;margin:12px 0 4px}
+.bl-regles-texte b{color:#f6d36b}
+@media (prefers-reduced-motion:reduce){.bl-main,.bl-avatar{transition:none}}

@@ -372,7 +372,8 @@ object Form5: TForm5
     Height = 300
     Top = 0
     Width = 300
-    OnClick = Image1Click
+    OnMouseMove = Image1MouseMove
+    OnMouseUp = Image1MouseUp
     Picture.Data = {
       1754506F727461626C654E6574776F726B4772617068696311E5010089504E47
       0D0A1A0A0000000D494844520000012C0000012C0806000000797D8E75000000
