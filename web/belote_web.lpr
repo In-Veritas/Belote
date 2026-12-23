@@ -130,7 +130,7 @@ begin
       '" aria-label="Partie précédente"></button>'
   else
     h := h + '<div class="bl-zone bl-indispo" style="' + Px(872, 544, 360, 154) +
-      '" title="Aucune partie en cours"><span>Aucune partie en cours</span></div>';
+      '" title="Aucune partie en cours" aria-label="Partie précédente : aucune partie en cours"></div>';
   h := h + BoutonsHaut;
   if ReglesOuvertes then h := h + HtmlRegles;
   Scene.innerHTML := h;
